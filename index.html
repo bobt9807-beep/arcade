@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Tomos Arcade — six games, one link</title>
+<meta name="description" content="Six things I built: Rocket Arena, Dust Strike, All Of The Lights, Gambit, Setlist and Photoshot. All play in your browser." />
+<meta name="theme-color" content="#070a14" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a14'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ff7a3d' stroke-width='5'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #070a14;
+    --bg-2: #0b1020;
+    --panel: #0e1424;
+    --panel-2: #131b30;
+    --ink: #f2f5ff;
+    --muted: #9aa6c4;
+    --faint: #6b7794;
+    --line: rgba(255, 255, 255, .09);
+    --orange: #ff7a3d;
+    --ice: #6fd8ff;
+    --lime: #b6ff5c;
+    --rose: #ff8fa8;
+    --gold: #ffd166;
+    --violet: #b39dff;
+    --radius: 22px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background:
+      radial-gradient(70rem 40rem at 82% -8%, rgba(255, 122, 61, .16), transparent 62%),
+      radial-gradient(60rem 36rem at -10% 8%, rgba(111, 216, 255, .12), transparent 60%),
+      var(--bg);
+  }
+  h1, h2, h3 { margin: 0; line-height: 1.02; letter-spacing: -.035em; font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 20; background: var(--orange); color: #0a0d18; padding: .6rem 1rem; border-radius: 999px; }
+
+  /* ---------- top bar ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .85rem clamp(1rem, 4vw, 2.5rem);
+    background: rgba(7, 10, 20, .78);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+  }
+  .logo { display: inline-flex; align-items: center; gap: .55rem; font-size: .78rem; font-weight: 800; letter-spacing: .22em; }
+  .logo i { width: .7rem; height: .7rem; border-radius: 50%; border: 3px solid var(--orange); box-shadow: 0 0 16px rgba(255, 122, 61, .7); }
+  .jump { display: flex; gap: 1.1rem; font-size: .8rem; color: var(--muted); }
+  .jump a:hover { color: var(--ink); }
+  .bar-cta {
+    padding: .5rem 1rem; border-radius: 999px; font-size: .74rem; font-weight: 800; letter-spacing: .14em;
+    background: var(--orange); color: #12060a;
+  }
+  @media (max-width: 780px) { .jump { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: end;
+    max-width: 76rem; margin: 0 auto;
+    padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1rem, 4vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+  .eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-size: .72rem; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+  .eyebrow b { color: var(--orange); }
+  .hero h1 {
+    margin: 1rem 0 0;
+    font-size: clamp(2.6rem, 8.4vw, 6.2rem);
+    text-transform: uppercase;
+    letter-spacing: -.05em;
+  }
+  .hero h1 span {
+    display: block;
+    background: linear-gradient(96deg, var(--orange), var(--rose) 55%, var(--violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-line { max-width: 30rem; margin-top: 1.1rem; color: var(--muted); font-size: clamp(.98rem, 1.5vw, 1.1rem); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+  .big-btn, .ghost-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+    min-height: 52px; padding: 0 1.4rem; border-radius: 999px;
+    font-size: .82rem; font-weight: 800; letter-spacing: .12em;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .big-btn { background: var(--orange); color: #12060a; box-shadow: 0 14px 34px -16px rgba(255, 122, 61, .9); }
+  .big-btn:hover { transform: translateY(-2px); }
+  .ghost-btn { border: 1px solid var(--line); color: var(--ink); }
+  .ghost-btn:hover { border-color: rgba(255, 255, 255, .3); }
+
+  /* the cabinet panel: a little attract screen next to the title */
+  .cabinet {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    padding: 1.1rem 1.15rem 1.25rem;
+    box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9);
+  }
+  .cabinet-head { display: flex; align-items: center; justify-content: space-between; font-size: .66rem; letter-spacing: .2em; color: var(--faint); }
+  .cabinet-head b { color: var(--lime); display: inline-flex; align-items: center; gap: .4rem; }
+  .cabinet-head b::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+  .cabinet ul { margin-top: .9rem; display: grid; gap: .55rem; }
+  .cabinet li { display: flex; align-items: center; gap: .6rem; font-size: .86rem; color: var(--muted); }
+  .cabinet li i { width: .5rem; height: .5rem; border-radius: 2px; background: var(--c); box-shadow: 0 0 12px var(--c); flex: none; }
+  .cabinet li span { color: var(--ink); }
+  .cabinet li em { margin-left: auto; font-style: normal; font-size: .64rem; letter-spacing: .14em; color: var(--faint); }
+  .cabinet-foot { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .68rem; letter-spacing: .14em; color: var(--faint); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; align-items: start; }
+    .cabinet { order: 2; }
+  }
+
+  /* ---------- shelf ---------- */
+  .shelf { max-width: 76rem; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 7vw, 5rem); }
+  .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 2rem; margin-bottom: clamp(1.2rem, 3vw, 2rem); }
+  .shelf-head h2 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); text-transform: uppercase; }
+  .shelf-head p { color: var(--muted); font-size: .92rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.4rem); }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: .7rem;
+    padding: 1.25rem 1.3rem 1.3rem;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    overflow: hidden;
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: linear-gradient(90deg, var(--c), transparent 85%);
+  }
+  .card::after {
+    content: ""; position: absolute; right: -6rem; top: -6rem; width: 14rem; height: 14rem;
+    border-radius: 50%; background: var(--c); opacity: .1; filter: blur(30px); pointer-events: none;
+  }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+  .card-top { display: flex; align-items: center; gap: .7rem; }
+  .num { font-size: .72rem; font-weight: 800; letter-spacing: .18em; color: var(--c); }
+  .kind { margin-left: auto; font-size: .62rem; letter-spacing: .18em; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .55rem; }
+  .glyph {
+    display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 14px;
+    font-size: 1.35rem; color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  .card h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
+  .card p { color: var(--muted); font-size: .93rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .3rem; }
+  .tags li { font-size: .68rem; letter-spacing: .06em; color: color-mix(in srgb, var(--ink) 68%, transparent); border: 1px solid var(--line); border-radius: 999px; padding: .18rem .55rem; }
+  .play {
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+    min-height: 52px; margin-top: .35rem; padding: 0 1.05rem;
+    border-radius: 14px; background: var(--c); color: #0a0d18;
+    font-size: .84rem; font-weight: 800; letter-spacing: .1em;
+    transition: transform .16s ease, filter .16s ease;
+  }
+  .play:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .play span { font-size: 1.05rem; }
+
+  /* ---------- about + footer ---------- */
+  .about {
+    max-width: 76rem; margin: 0 auto;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem);
+    display: grid; gap: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .about h2 { font-size: clamp(1.3rem, 3vw, 1.9rem); text-transform: uppercase; }
+  .about p { max-width: 40rem; color: var(--muted); font-size: .95rem; }
+  .foot {
+    max-width: 76rem; margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; justify-content: space-between;
+    font-size: .78rem; color: var(--faint);
+  }
+  .foot a:hover { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card, .play, .big-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#games">Skip to the games</a>
+
+<header class="bar">
+  <a class="logo" href="#top"><i aria-hidden="true"></i> TOMOS ARCADE</a>
+  <nav class="jump" aria-label="Games">
+    <a href="#rocket">Rocket</a>
+    <a href="#dust">Dust</a>
+    <a href="#lights">Lights</a>
+    <a href="#gambit">Gambit</a>
+    <a href="#setlist">Setlist</a>
+    <a href="#photoshot">Photoshot</a>
+  </nav>
+  <a class="bar-cta" href="#games">PLAY</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <p class="eyebrow"><b>&#9679;</b> SIX THINGS &middot; NO INSTALLS &middot; 2026</p>
+      <h1>Pick a game.<span>Lose an hour.</span></h1>
+      <p class="hero-line">
+        Four games and two tools, all built by me and all running in your browser.
+        No downloads, no sign-in. Tap one and it starts.
+      </p>
+      <div class="hero-actions">
+        <a class="big-btn" href="#games">SEE ALL SIX <span aria-hidden="true">&darr;</span></a>
+        <a class="ghost-btn" href="https://rocket-arena-o8kb3c.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY ROCKET ARENA <span aria-hidden="true">&nearr;</span></a>
+      </div>
+    </div>
+
+    <aside class="cabinet" aria-label="The shelf">
+      <div class="cabinet-head"><span>THE SHELF</span><b>ALL ONLINE</b></div>
+      <ul>
+        <li style="--c: var(--lime)"><i aria-hidden="true"></i><span>Rocket Arena</span><em>GAME</em></li>
+        <li style="--c: var(--ice)"><i aria-hidden="true"></i><span>Dust Strike</span><em>GAME</em></li>
+        <li style="--c: var(--orange)"><i aria-hidden="true"></i><span>All Of The Lights</span><em>GAME</em></li>
+        <li style="--c: var(--violet)"><i aria-hidden="true"></i><span>Gambit</span><em>GAME</em></li>
+        <li style="--c: var(--rose)"><i aria-hidden="true"></i><span>Setlist</span><em>TOOL</em></li>
+        <li style="--c: var(--gold)"><i aria-hidden="true"></i><span>Photoshot</span><em>TOOL</em></li>
+      </ul>
+      <div class="cabinet-foot">PICK ONE &middot; IT OPENS IN A NEW TAB</div>
+    </aside>
+  </section>
+
+  <section class="shelf" id="games">
+    <div class="shelf-head">
+      <h2>The shelf</h2>
+      <p>Six things, newest first. Each card opens the real game.</p>
+    </div>
+
+    <div class="cards">
+      <article class="card" id="rocket" style="--c: var(--lime)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#9672;</span>
+          <span class="num">01</span>
+          <span class="kind">GAME</span>
+        </div>
+        <h3>Rocket Arena</h3>
+        <p>Rocket-powered car football in a neon arena. Boost, jump, flip and put the ball in the net before the other side does.</p>
+        <ul class="tags"><li>Car football</li><li>Arena</li><li>Browser</li></ul>
+        <a class="play" href="https://rocket-arena-o8kb3c.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY ROCKET ARENA <span aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <article class="card" id="dust" style="--c: var(--ice)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#8982;</span>
+          <span class="num">02</span>
+          <span class="kind">GAME</span>
+        </div>
+        <h3>Dust Strike</h3>
+        <p>Round-based tactical shooting on dust-toned maps. Buy your kit, hold the site and win the round before the timer runs out.</p>
+        <ul class="tags"><li>Tactical</li><li>Shooter</li><li>Rounds</li></ul>
+        <a class="play" href="https://dust-strike-om5au3.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY DUST STRIKE <span aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <article class="card" id="lights" style="--c: var(--orange)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#9728;</span>
+          <span class="num">03</span>
+          <span class="kind">GAME</span>
+        </div>
+        <h3>All Of The Lights</h3>
+        <p>A 3D multiplayer chase through a hospital ward whose lights never turn off. If Kanye touches you, you become Kanye &mdash; and everyone still breathing becomes prey.</p>
+        <ul class="tags"><li>Multiplayer</li><li>Horror chase</li><li>Solo or online</li></ul>
+        <a class="play" href="https://all-of-the-lights-production.up.railway.app/" target="_blank" rel="noopener noreferrer">PLAY ALL OF THE LIGHTS <span aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <article class="card" id="gambit" style="--c: var(--violet)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#9822;</span>
+          <span class="num">04</span>
+          <span class="kind">GAME</span>
+        </div>
+        <h3>Gambit</h3>
+        <p>A clean chess table. Play a friend on the same screen, or share a four-letter code and play online.</p>
+        <ul class="tags"><li>Chess</li><li>Two players</li><li>Online rooms</li></ul>
+        <a class="play" href="https://gambit-9jnvge.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY GAMBIT <span aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <article class="card" id="setlist" style="--c: var(--rose)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#9834;</span>
+          <span class="num">05</span>
+          <span class="kind">TOOL</span>
+        </div>
+        <h3>Setlist</h3>
+        <p>Paste a public Spotify playlist link and get a clean tracklist you can export as CSV or JSON.</p>
+        <ul class="tags"><li>Spotify</li><li>Tracklists</li><li>Export</li></ul>
+        <a class="play" href="https://setlist-l74jcq.freebuff.site/" target="_blank" rel="noopener noreferrer">OPEN SETLIST <span aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <article class="card" id="photoshot" style="--c: var(--gold)">
+        <div class="card-top">
+          <span class="glyph" aria-hidden="true">&#9673;</span>
+          <span class="num">06</span>
+          <span class="kind">TOOL</span>
+        </div>
+        <h3>Photoshot</h3>
+        <p>A photo editor that runs in the browser. Adjust, retouch, crop, add text and export &mdash; your photos never leave your device.</p>
+        <ul class="tags"><li>Photo editor</li><li>Private</li><li>No upload</li></ul>
+        <a class="play" href="https://photoshot-ekonkj.freebuff.site/" target="_blank" rel="noopener noreferrer">OPEN PHOTOSHOT <span aria-hidden="true">&rarr;</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <h2>About</h2>
+    <p>I build games and small tools in the browser. They are quick to pick up and they run on the machine you already have open. Six are ready so far and more are on the way.</p>
+    <p>If something will not load or plays badly, tell me and I will take a look.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>&copy; <span id="year">2026</span> Tomos &mdash; built by one person</p>
+  <p><a href="https://bobt9807-beep.github.io/">the other hub &nearr;</a></p>
+  <p><a href="#top">Back to top &uarr;</a></p>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = String(new Date().getFullYear());
+</script>
+</body>
+</html>
