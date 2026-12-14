@@ -173,6 +173,8 @@
   }
   .play:hover { transform: translateY(-2px); filter: brightness(1.06); }
   .play span { font-size: 1.05rem; }
+  /* the whole card is one tap target: the play link stretches over the card */
+  .play::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 
   /* ---------- about + footer ---------- */
   .about {
