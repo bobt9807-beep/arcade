@@ -134,6 +134,7 @@
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.4rem); }
   @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
 
+  /* each card is one real link, so the whole card is tappable on a phone */
   .card {
     position: relative; display: flex; flex-direction: column; gap: .7rem;
     padding: 1.25rem 1.3rem 1.3rem;
@@ -151,6 +152,7 @@
     border-radius: 50%; background: var(--c); opacity: .1; filter: blur(30px); pointer-events: none;
   }
   .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+  .card:active { transform: translateY(-1px); }
   .card-top { display: flex; align-items: center; gap: .7rem; }
   .num { font-size: .72rem; font-weight: 800; letter-spacing: .18em; color: var(--c); }
   .kind { margin-left: auto; font-size: .62rem; letter-spacing: .18em; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .55rem; }
@@ -171,10 +173,8 @@
     font-size: .84rem; font-weight: 800; letter-spacing: .1em;
     transition: transform .16s ease, filter .16s ease;
   }
-  .play:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .card:hover .play { transform: translateY(-2px); filter: brightness(1.06); }
   .play span { font-size: 1.05rem; }
-  /* the whole card is one tap target: the play link stretches over the card */
-  .play::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 
   /* ---------- about + footer ---------- */
   .about {
@@ -251,7 +251,7 @@
     </div>
 
     <div class="cards">
-      <article class="card" id="rocket" style="--c: var(--lime)">
+      <a class="card" id="rocket" style="--c: var(--lime)" href="https://rocket-arena-o8kb3c.freebuff.site/" target="_blank" rel="noopener noreferrer" aria-label="Play Rocket Arena">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#9672;</span>
           <span class="num">01</span>
@@ -260,10 +260,10 @@
         <h3>Rocket Arena</h3>
         <p>Rocket-powered car football in a neon arena. Boost, jump, flip and put the ball in the net before the other side does.</p>
         <ul class="tags"><li>Car football</li><li>Arena</li><li>Browser</li></ul>
-        <a class="play" href="https://rocket-arena-o8kb3c.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY ROCKET ARENA <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">PLAY ROCKET ARENA <span aria-hidden="true">&rarr;</span></span>
+      </a>
 
-      <article class="card" id="dust" style="--c: var(--ice)">
+      <a class="card" id="dust" style="--c: var(--ice)" href="https://dust-strike-om5au3.freebuff.site/" target="_blank" rel="noopener noreferrer" aria-label="Play Dust Strike">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#8982;</span>
           <span class="num">02</span>
@@ -272,10 +272,10 @@
         <h3>Dust Strike</h3>
         <p>Round-based tactical shooting on dust-toned maps. Buy your kit, hold the site and win the round before the timer runs out.</p>
         <ul class="tags"><li>Tactical</li><li>Shooter</li><li>Rounds</li></ul>
-        <a class="play" href="https://dust-strike-om5au3.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY DUST STRIKE <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">PLAY DUST STRIKE <span aria-hidden="true">&rarr;</span></span>
+      </a>
 
-      <article class="card" id="lights" style="--c: var(--orange)">
+      <a class="card" id="lights" style="--c: var(--orange)" href="https://all-of-the-lights-production.up.railway.app/" target="_blank" rel="noopener noreferrer" aria-label="Play All Of The Lights">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#9728;</span>
           <span class="num">03</span>
@@ -284,10 +284,10 @@
         <h3>All Of The Lights</h3>
         <p>A 3D multiplayer chase through a hospital ward whose lights never turn off. If Kanye touches you, you become Kanye &mdash; and everyone still breathing becomes prey.</p>
         <ul class="tags"><li>Multiplayer</li><li>Horror chase</li><li>Solo or online</li></ul>
-        <a class="play" href="https://all-of-the-lights-production.up.railway.app/" target="_blank" rel="noopener noreferrer">PLAY ALL OF THE LIGHTS <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">PLAY ALL OF THE LIGHTS <span aria-hidden="true">&rarr;</span></span>
+      </a>
 
-      <article class="card" id="gambit" style="--c: var(--violet)">
+      <a class="card" id="gambit" style="--c: var(--violet)" href="https://gambit-9jnvge.freebuff.site/" target="_blank" rel="noopener noreferrer" aria-label="Play Gambit">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#9822;</span>
           <span class="num">04</span>
@@ -296,10 +296,10 @@
         <h3>Gambit</h3>
         <p>A clean chess table. Play a friend on the same screen, or share a four-letter code and play online.</p>
         <ul class="tags"><li>Chess</li><li>Two players</li><li>Online rooms</li></ul>
-        <a class="play" href="https://gambit-9jnvge.freebuff.site/" target="_blank" rel="noopener noreferrer">PLAY GAMBIT <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">PLAY GAMBIT <span aria-hidden="true">&rarr;</span></span>
+      </a>
 
-      <article class="card" id="setlist" style="--c: var(--rose)">
+      <a class="card" id="setlist" style="--c: var(--rose)" href="https://setlist-l74jcq.freebuff.site/" target="_blank" rel="noopener noreferrer" aria-label="Open Setlist">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#9834;</span>
           <span class="num">05</span>
@@ -308,10 +308,10 @@
         <h3>Setlist</h3>
         <p>Paste a public Spotify playlist link and get a clean tracklist you can export as CSV or JSON.</p>
         <ul class="tags"><li>Spotify</li><li>Tracklists</li><li>Export</li></ul>
-        <a class="play" href="https://setlist-l74jcq.freebuff.site/" target="_blank" rel="noopener noreferrer">OPEN SETLIST <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">OPEN SETLIST <span aria-hidden="true">&rarr;</span></span>
+      </a>
 
-      <article class="card" id="photoshot" style="--c: var(--gold)">
+      <a class="card" id="photoshot" style="--c: var(--gold)" href="https://photoshot-ekonkj.freebuff.site/" target="_blank" rel="noopener noreferrer" aria-label="Open Photoshot">
         <div class="card-top">
           <span class="glyph" aria-hidden="true">&#9673;</span>
           <span class="num">06</span>
@@ -320,8 +320,8 @@
         <h3>Photoshot</h3>
         <p>A photo editor that runs in the browser. Adjust, retouch, crop, add text and export &mdash; your photos never leave your device.</p>
         <ul class="tags"><li>Photo editor</li><li>Private</li><li>No upload</li></ul>
-        <a class="play" href="https://photoshot-ekonkj.freebuff.site/" target="_blank" rel="noopener noreferrer">OPEN PHOTOSHOT <span aria-hidden="true">&rarr;</span></a>
-      </article>
+        <span class="play">OPEN PHOTOSHOT <span aria-hidden="true">&rarr;</span></span>
+      </a>
     </div>
   </section>
 
